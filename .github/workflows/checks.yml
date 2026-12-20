@@ -1,0 +1,31 @@
+name: Kitchen Why checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  release-hygiene:
+    name: Release hygiene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Check tracked files and record change attribution
+        env:
+          RELEASE_PR_OPENER: ${{ github.event.pull_request.user.login }}
+          RELEASE_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node tools/release-guard.cjs
+      - name: Check JavaScript syntax
+        run: git ls-files -z -- '*.js' '*.cjs' | xargs -0 -r -n1 node --check
