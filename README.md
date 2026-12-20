@@ -36,5 +36,7 @@ Serve this directory from localhost or HTTPS. All runtime paths are relative to 
 
 After changing app files, run **python refresh.py** with Python 3 from this directory and commit the regenerated **sw.js** with the release. The generator fingerprints the runtime files and prepares their integrity list for offline repair. Keep existing lesson and recipe IDs stable to preserve journal entries. Changes to the service worker logic belong in the generator template.
 
+Main publishes through a pull request after GitHub Actions passes **Release hygiene**. No approving review is required by this rule. To roll back, revert the release in a new pull request and let the same check run; do not force-push main.
+
 Type: Fraunces and DM Sans, distributed here with their SIL Open Font License notices. Drawings and silent technique animations were created for Kitchen Why.
 
