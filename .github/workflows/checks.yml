@@ -22,10 +22,20 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
-      - name: Check tracked files and record change attribution
+      - name: Exercise release checks with synthetic fixtures
+        run: node tools/release-guard.cjs --self-test
+      - name: Check tracked files and publication tree and record attribution
         env:
           RELEASE_PR_OPENER: ${{ github.event.pull_request.user.login }}
           RELEASE_PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: node tools/release-guard.cjs
+      - name: Verify the generated offline inventory
+        run: |
+          python3 -I refresh.py
+          git diff --quiet -- sw.js || { echo 'Run python3 refresh.py and commit sw.js.'; exit 1; }
+      - name: Inspect the complete static release candidate
+        run: |
+          git archive --format=tar --output="$RUNNER_TEMP/release.tar" HEAD
+          node tools/release-guard.cjs --artifact "$RUNNER_TEMP/release.tar"
       - name: Check JavaScript syntax
         run: git ls-files -z -- '*.js' '*.cjs' | xargs -0 -r -n1 node --check
